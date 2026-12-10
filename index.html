@@ -1,0 +1,1545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jobsite Calc</title>
+<meta name="description" content="Construction calculator for framing and metal roofing: feet and inches, stairs, rafters, hips and valleys, metal panels, walls, soffit and order checklist.">
+<meta name="theme-color" content="#14181A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jobsite Calc">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font: 14px system-ui, sans-serif; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root {
+  /* Layout: one phone-width column, one tool per panel, thumb-reach tab bar fixed at the bottom. */
+  --bg: #E9EBE6;
+  --surface: #F8F9F5;
+  --ink: #14181A;
+  --muted: #566069;
+  --line: #CBD0C8;
+  --accent: #F2B705;
+  --accent-ink: #171200;
+  --key: #FFFFFF;
+  --keyop: #DDE1D8;
+  --screen: #14181A;
+  --screen-ink: #F3F5EE;
+  --screen-muted: #9AA5A0;
+  --ok: #1B6B38;
+  --okbg: #D9F0E0;
+  --warn: #8F4B00;
+  --warnbg: #FBE6C6;
+  --display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1112; --surface: #181C1E; --ink: #EDEFE9; --muted: #98A29D; --line: #2C3336;
+    --accent: #F2B705; --accent-ink: #171200; --key: #242A2D; --keyop: #1D2224;
+    --screen: #07090A; --screen-ink: #F3F5EE; --screen-muted: #8D9893;
+    --ok: #7DDB9E; --okbg: #17331F; --warn: #F5B766; --warnbg: #3A2A12;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1112; --surface: #181C1E; --ink: #EDEFE9; --muted: #98A29D; --line: #2C3336;
+  --accent: #F2B705; --accent-ink: #171200; --key: #242A2D; --keyop: #1D2224;
+  --screen: #07090A; --screen-ink: #F3F5EE; --screen-muted: #8D9893;
+  --ok: #7DDB9E; --okbg: #17331F; --warn: #F5B766; --warnbg: #3A2A12;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 16px/1.4 var(--body);
+  padding-block: 12px 168px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+.app[hidden] { display: none; }
+button, input, select { font-family: inherit; touch-action: manipulation; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font: 700 28px/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; text-wrap: balance; }
+.prec { display: grid; gap: 2px; width: 108px; }
+
+.lbl { font: 600 12px/1.2 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field[hidden] { display: none; }
+input, select {
+  width: 100%; min-width: 0; height: 48px; box-sizing: border-box;
+  font: 600 18px var(--body); font-variant-numeric: tabular-nums;
+  background: var(--key); color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 6px; padding: 0 10px;
+}
+.dim { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dim label { display: grid; gap: 2px; min-width: 0; }
+.dim label span { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 14px; min-width: 0; }
+.card h2 { margin: 0; font: 600 20px/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* Tape calculator */
+.screen { background: var(--screen); color: var(--screen-ink); border-radius: 8px; padding: 10px 14px 12px; display: grid; gap: 2px; }
+.screen-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.log { flex: 1; min-width: 0; min-height: 4.2em; text-align: right; font: 500 15px/1.4 var(--display); letter-spacing: 0.02em; color: var(--screen-muted); font-variant-numeric: tabular-nums; }
+.log div { overflow-wrap: anywhere; }
+.copy { flex: none; height: 30px; padding: 0 10px; font: 600 13px var(--body); letter-spacing: 0.06em; text-transform: uppercase; background: transparent; color: var(--screen-muted); border: 1px solid var(--screen-muted); border-radius: 5px; }
+.expr { min-height: 1.4em; text-align: right; font: 600 20px/1.3 var(--display); color: var(--screen-muted); font-variant-numeric: tabular-nums; }
+.entry { text-align: right; font: 700 clamp(38px, 11vw, 54px)/1.05 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-height: 1.05em; }
+.alts { min-height: 1.3em; text-align: right; font: 500 15px/1.3 var(--body); color: var(--screen-muted); font-variant-numeric: tabular-nums; }
+.fracs, .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.fracs button { min-height: 46px; font: 600 21px var(--display); background: var(--key); color: var(--ink); border: 1.5px solid var(--line); border-radius: 6px; }
+.keys button { min-height: 60px; font: 600 30px var(--display); background: var(--key); color: var(--ink); border: 1.5px solid var(--line); border-radius: 6px; }
+.keys .op { background: var(--keyop); }
+.keys .unit { background: var(--keyop); border-color: var(--ink); font-weight: 700; }
+.keys .eq { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.hint { font-size: 13px; line-height: 1.4; color: var(--muted); margin: 0; }
+
+/* Result readouts */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile { background: var(--screen); color: var(--screen-ink); border-radius: 6px; padding: 10px 12px; min-width: 0; }
+.tile small { display: block; font: 600 12px/1.2 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--screen-muted); }
+.tile b { display: block; font: 700 clamp(28px, 8.5vw, 38px)/1.1 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tile em { display: block; font: 500 13px/1.3 var(--body); font-style: normal; color: var(--screen-muted); font-variant-numeric: tabular-nums; }
+.rows { margin: 0; display: grid; }
+.rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.rows dt { color: var(--muted); font-size: 15px; }
+.rows dd { margin: 0; text-align: right; font: 600 20px/1.2 var(--display); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font: 600 13px/1.2 var(--body); padding: 5px 10px; border-radius: 999px; }
+.pill.ok { background: var(--okbg); color: var(--ok); }
+.pill.warn { background: var(--warnbg); color: var(--warn); }
+
+/* Stairs stepper */
+.step { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 8px; }
+.step button { height: 48px; font: 700 28px var(--display); background: var(--keyop); color: var(--ink); border: 1.5px solid var(--line); border-radius: 6px; }
+.step .stepval { font: 600 22px var(--display); letter-spacing: 0.04em; text-transform: uppercase; background: var(--key); }
+
+/* Roof */
+.chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.chips button { min-height: 46px; font: 700 24px var(--display); background: var(--key); color: var(--ink); border: 1.5px solid var(--line); border-radius: 6px; }
+.chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: right; font: 600 12px var(--body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; }
+td { text-align: right; padding: 9px 8px; border-top: 1px solid var(--line); font: 600 18px var(--display); }
+th:first-child, td:first-child { text-align: left; }
+tbody tr { cursor: pointer; }
+.jk tbody tr { cursor: default; }
+.jk td { font-size: 16px; padding: 8px 6px; }
+.jk th { padding: 6px; }
+tbody tr[aria-selected="true"] td { background: var(--keyop); }
+
+.btn { min-height: 46px; font: 600 16px var(--body); background: var(--keyop); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 6px; padding: 0 12px; }
+.rows dd small { display: block; font: 500 13px/1.3 var(--body); letter-spacing: 0; color: var(--muted); }
+.marks { font: 600 18px/1.6 var(--display); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.dimbtn { width: 100%; min-height: 52px; box-sizing: border-box; text-align: left; font: 600 26px/1 var(--display); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; padding: 0 12px; background: var(--key); color: var(--ink); border: 1.5px solid var(--line); border-radius: 6px; scroll-margin-top: 16px; }
+.sheet { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
+.sheet[hidden] { display: none; }
+.sheet-back { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); }
+.sheet-panel { position: relative; width: 100%; max-width: 560px; box-sizing: border-box; display: grid; gap: 8px; background: var(--surface); border-top: 1px solid var(--line); border-radius: 12px 12px 0 0; max-height: 100%; overflow-y: auto; outline: none;
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sheet-x { width: 40px; height: 40px; font: 600 30px/1 var(--display); background: transparent; color: var(--muted); border: 0; }
+.sheet-val { background: var(--screen); color: var(--screen-ink); border-radius: 6px; padding: 8px 14px; text-align: right; font: 700 clamp(34px, 10vw, 46px)/1.1 var(--display); font-variant-numeric: tabular-nums; min-height: 1.1em; overflow-wrap: anywhere; }
+.sheet .keys button { min-height: 54px; }
+.sheet .fracs button { min-height: 42px; }
+body.sheet-open { overflow: hidden; }
+
+.jk td small { display: block; font: 500 12px/1.2 var(--body); color: var(--muted); }
+.chipset { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { position: relative; }
+.chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chip span { display: block; min-width: 76px; box-sizing: border-box; text-align: center; padding: 12px 10px; font: 600 20px/1 var(--display); background: var(--key); color: var(--ink); border: 1.5px solid var(--line); border-radius: 6px; }
+.chip input:checked + span { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.chip input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.check { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.check[hidden] { display: none; }
+.check input { width: 24px; height: 24px; flex: none; padding: 0; }
+.ordtext { width: 100%; min-height: 220px; box-sizing: border-box; font: 500 14px/1.4 ui-monospace, Menlo, monospace; background: var(--key); color: var(--ink); border: 1.5px solid var(--line); border-radius: 6px; padding: 10px; }
+.ordtext[hidden] { display: none; }
+
+/* Tab bar */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.tabs-in { max-width: 560px; margin: 0 auto; display: grid; gap: 6px; }
+.subtabs { display: flex; gap: 6px; }
+.subtabs[hidden] { display: none; }
+.subtabs button { flex: 1 1 0; min-width: 0; min-height: 42px; font: 600 17px var(--display); letter-spacing: 0.05em; text-transform: uppercase; background: var(--keyop); color: var(--ink); border: 1.5px solid var(--line); border-radius: 6px; padding: 0 6px; }
+.subtabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.maintabs { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 6px; }
+.maintabs button { min-height: 50px; font: 700 16px var(--display); letter-spacing: 0.02em; text-transform: uppercase; background: transparent; color: var(--muted); border: 1.5px solid transparent; border-radius: 6px; padding: 0 2px; }
+.maintabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.jobbar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.jobbar[hidden] { display: none; }
+</style>
+
+<div class="app">
+  <header class="top">
+    <h1>Jobsite Calculator</h1>
+    <label class="prec"><span class="lbl">Round to</span>
+      <select id="prec" aria-label="Round results to nearest">
+        <option value="8">1/8"</option>
+        <option value="16" selected>1/16"</option>
+        <option value="32">1/32"</option>
+      </select>
+    </label>
+  </header>
+  <div class="jobbar" id="jobbar" hidden>
+    <label class="lbl" for="odJob">Job</label>
+    <select id="odJob">
+      <option value="roof" selected>House (roof only)</option>
+      <option value="both">Barndo (roof and walls)</option>
+    </select>
+  </div>
+
+  <!-- TAPE -->
+  <section id="tab-tape" class="app" aria-label="Tape calculator">
+    <div class="screen">
+      <div class="screen-top">
+        <div class="log" id="log" aria-hidden="true"></div>
+        <button class="copy" id="copy" type="button">Copy</button>
+      </div>
+      <div class="expr" id="expr"></div>
+      <div class="entry" id="entry" aria-live="polite">0</div>
+      <div class="alts" id="alts"></div>
+    </div>
+    <div class="fracs" id="fracs">
+      <button type="button" data-f="0.0625" aria-label="add one sixteenth">1/16</button>
+      <button type="button" data-f="0.125" aria-label="add one eighth">1/8</button>
+      <button type="button" data-f="0.25" aria-label="add one quarter">1/4</button>
+      <button type="button" data-f="0.375" aria-label="add three eighths">3/8</button>
+      <button type="button" data-f="0.5" aria-label="add one half">1/2</button>
+      <button type="button" data-f="0.625" aria-label="add five eighths">5/8</button>
+      <button type="button" data-f="0.75" aria-label="add three quarters">3/4</button>
+      <button type="button" data-f="0.875" aria-label="add seven eighths">7/8</button>
+    </div>
+    <div class="keys" id="keys">
+      <button type="button" class="op" data-k="c" aria-label="clear">C</button>
+      <button type="button" class="op" data-k="bs" aria-label="backspace">&#9003;</button>
+      <button type="button" class="op" data-k="div" aria-label="divide">&divide;</button>
+      <button type="button" class="op" data-k="mul" aria-label="multiply">&times;</button>
+      <button type="button" data-k="7">7</button>
+      <button type="button" data-k="8">8</button>
+      <button type="button" data-k="9">9</button>
+      <button type="button" class="op" data-k="sub" aria-label="subtract">&minus;</button>
+      <button type="button" data-k="4">4</button>
+      <button type="button" data-k="5">5</button>
+      <button type="button" data-k="6">6</button>
+      <button type="button" class="op" data-k="add" aria-label="add">+</button>
+      <button type="button" data-k="1">1</button>
+      <button type="button" data-k="2">2</button>
+      <button type="button" data-k="3">3</button>
+      <button type="button" class="unit" data-k="ft" aria-label="feet">'</button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" data-k=".">.</button>
+      <button type="button" class="unit" data-k="in" aria-label="inches">"</button>
+      <button type="button" class="eq" data-k="eq" aria-label="equals">=</button>
+    </div>
+    <p class="hint">Type 12 then ' for feet, 6 then " for inches, and tap a fraction. A bare number is read as inches when added and as a plain multiplier when you &times; or &divide;. Length &times; length gives square feet.</p>
+  </section>
+
+  <!-- FRAME -->
+  <section id="tab-frame" class="app" aria-label="Wall framing" hidden>
+    <div class="card">
+      <h2>Wall</h2>
+      <div data-dim="fwL" data-label="Wall length" data-ft="24" data-in="0"></div>
+      <div class="grid2">
+        <div class="field"><label class="lbl" for="fwH">Stud length</label>
+          <select id="fwH">
+            <option value="92.625" selected>92-5/8" (8 ft wall)</option>
+            <option value="104.625">104-5/8" (9 ft wall)</option>
+            <option value="116.625">116-5/8" (10 ft wall)</option>
+          </select></div>
+        <div class="field"><label class="lbl" for="fwSp">Stud spacing</label>
+          <select id="fwSp">
+            <option value="12">12" O.C.</option>
+            <option value="16" selected>16" O.C.</option>
+            <option value="24">24" O.C.</option>
+          </select></div>
+        <div class="field"><label class="lbl" for="fwCor">Corners and T's</label>
+          <input id="fwCor" type="number" inputmode="numeric" min="0" step="1" value="2"></div>
+        <div class="field"><label class="lbl" for="fwOpn">Openings</label>
+          <input id="fwOpn" type="number" inputmode="numeric" min="0" step="1" value="3"></div>
+        <div class="field"><label class="lbl" for="fwPl">Plate stock length</label>
+          <select id="fwPl">
+            <option value="8">8 ft</option>
+            <option value="10">10 ft</option>
+            <option value="12">12 ft</option>
+            <option value="16" selected>16 ft</option>
+          </select></div>
+        <div class="field"><label class="lbl" for="fwWaste">Waste</label>
+          <select id="fwWaste">
+            <option value="0.05">5%</option>
+            <option value="0.1" selected>10%</option>
+            <option value="0.15">15%</option>
+          </select></div>
+      </div>
+      <div data-dim="fwRO" data-label="Typical rough opening width" data-ft="3" data-in="0"></div>
+    </div>
+    <div class="card" id="fwOut" aria-live="polite"></div>
+  </section>
+
+  <!-- STAIRS -->
+  <section id="tab-stairs" class="app" aria-label="Stair layout" hidden>
+    <div class="card">
+      <h2>Stair inputs</h2>
+      <div data-dim="stR" data-label="Total rise (surface to surface)" data-ft="3" data-in="0"></div>
+      <div data-dim="stT" data-unit="in" data-label="Tread depth" data-ft="0" data-in="10"></div>
+      <div class="grid2">
+        <div class="field"><label class="lbl" for="stCode">Code limits</label>
+          <select id="stCode">
+            <option value="irc" selected>Residential (IRC)</option>
+            <option value="ibc">Commercial (IBC)</option>
+          </select></div>
+        <div class="field"><label class="lbl" for="stThk">Tread thickness</label>
+          <select id="stThk">
+            <option value="1" selected>1" (5/4 board)</option>
+            <option value="1.5">1-1/2" (2x)</option>
+            <option value="0.75">3/4" (plywood)</option>
+          </select></div>
+      </div>
+      <div class="field"><span class="lbl">Number of risers</span>
+        <div class="step">
+          <button type="button" id="stMinus" aria-label="One fewer riser">&minus;</button>
+          <button type="button" id="stN" class="stepval" aria-label="Riser count, tap to reset to automatic"></button>
+          <button type="button" id="stPlus" aria-label="One more riser">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="stOut" aria-live="polite"></div>
+  </section>
+
+  <!-- ROOF -->
+  <section id="tab-roof" class="app" aria-label="Roof pitch" hidden>
+    <div class="card">
+      <h2>Pitch to rafter</h2>
+      <div class="field"><span class="lbl">Pitch (rise per 12" of run)</span>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="field"><label class="lbl" for="rfP">Or type any pitch</label>
+        <input id="rfP" type="number" inputmode="decimal" step="any" min="0" value="6"></div>
+      <div data-dim="rfRun" data-label="Run (wall to ridge line)" data-ft="12" data-in="0"></div>
+      <div data-dim="rfOh" data-label="Overhang (level distance)" data-ft="1" data-in="0"></div>
+      <div data-dim="rfBl" data-label="Building length (along the ridge)" data-ft="30" data-in="0"></div>
+      <div class="field"><label class="lbl" for="rfSp">Rafter spacing</label>
+        <select id="rfSp">
+          <option value="12">12" O.C.</option>
+          <option value="16">16" O.C.</option>
+          <option value="24" selected>24" O.C.</option>
+        </select></div>
+    </div>
+    <div class="card" id="rfOut" aria-live="polite"></div>
+    <div class="card">
+      <h2>Hips, valleys and jacks</h2>
+      <div class="grid2">
+        <div class="field"><label class="lbl" for="jkSp">Jack spacing</label>
+          <select id="jkSp">
+            <option value="12">12" O.C.</option>
+            <option value="16" selected>16" O.C.</option>
+            <option value="24">24" O.C.</option>
+          </select></div>
+        <div class="field"><label class="lbl" for="jkT">Hip or valley stock</label>
+          <select id="jkT">
+            <option value="1.5" selected>2x (1-1/2")</option>
+            <option value="1.75">LVL (1-3/4")</option>
+            <option value="3">Doubled 2x (3")</option>
+          </select></div>
+      </div>
+      <p class="hint">Uses the pitch, run and overhang above. Run is half the span, from the wall to the ridge line.</p>
+      <div id="jkOut" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h2>Find a pitch</h2>
+      <div class="grid2">
+        <div data-dim="rcRise" data-unit="in" data-label="Measured rise" data-ft="0" data-in="5"></div>
+        <div data-dim="rcRun" data-unit="in" data-label="Over a level run of" data-ft="0" data-in="12"></div>
+      </div>
+      <div class="field"><label class="lbl" for="rcAng">Or from an angle (degrees)</label>
+        <input id="rcAng" type="number" inputmode="decimal" step="any" min="0" max="89" value="22.6"></div>
+      <div id="rcOut" class="rows" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h2>Pitch table</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Pitch</th><th>Angle</th><th>Rafter / ft run</th><th>Hip / ft run</th></tr></thead>
+        <tbody id="rfTable"></tbody>
+      </table></div>
+      <p class="hint">Rafter and hip lengths are per 12" of common run, in inches. Tap a row to use that pitch.</p>
+    </div>
+  </section>
+
+  <!-- METAL -->
+  <section id="tab-metal" class="app" aria-label="Metal roofing" hidden>
+    <div class="card">
+      <h2>Roof and panel</h2>
+      <div class="grid2">
+        <div class="field"><label class="lbl" for="mrType">Roof type</label>
+          <select id="mrType">
+            <option value="gable" selected>Gable (2 planes)</option>
+            <option value="shed">Shed (1 plane)</option>
+          </select></div>
+        <div class="field"><label class="lbl" for="mrCov">Panel</label>
+          <select id="mrCov">
+            <option value="plp" selected>Panel-Loc Plus (36", ribs 9")</option>
+            <option value="r">R-panel (36", ribs 12")</option>
+            <option value="ss24">Standing seam 24"</option>
+            <option value="ss18">Standing seam 18"</option>
+            <option value="ss16">Standing seam 16"</option>
+            <option value="ss12">Standing seam 12"</option>
+          </select></div>
+<div class="field"><label class="lbl" for="mrPur">Purlin spacing (in, up to 50)</label>
+          <input id="mrPur" type="number" inputmode="decimal" min="1" max="50" step="any" value="24"></div>
+        <div class="field"><label class="lbl" for="mrTrim">Trim piece length</label>
+          <select id="mrTrim">
+            <option value="126" selected>10' 6"</option>
+            <option value="150">12' 6"</option>
+            <option value="174">14' 6"</option>
+            <option value="198">16' 6"</option>
+            <option value="222">18' 6"</option>
+            <option value="246">20' 6"</option>
+          </select></div>
+        <div class="field"><label class="lbl" for="mrLap">Trim lap</label>
+          <select id="mrLap">
+            <option value="2">2"</option>
+            <option value="4" selected>4"</option>
+            <option value="6">6"</option>
+          </select></div>
+        <div class="field"><label class="lbl" for="mrBag">Fasteners per bag</label>
+          <select id="mrBag">
+            <option value="100">100</option>
+            <option value="250" selected>250</option>
+            <option value="500">500</option>
+            <option value="1000">1000</option>
+          </select></div>
+      </div>
+      <div data-dim="mrSl" data-label="Slope length (eave to ridge)" data-ft="13" data-in="5"></div>
+      <div data-dim="mrLen" data-label="Roof length (along the eave)" data-ft="30" data-in="0"></div>
+      <button type="button" class="btn" id="mrUse">Pull slope, length, pitch and runs from the Roof tab</button>
+      <div data-dim="mrEo" data-unit="in" data-label="Panel overhang at the eave" data-ft="0" data-in="1" data-fr="8"></div>
+      <div data-dim="mrRg" data-unit="in" data-label="Setback from the ridge" data-ft="0" data-in="0"></div>
+    </div>
+    <div class="card" id="mrOut" aria-live="polite"></div>
+    <div class="card">
+      <h2>Hips and valleys</h2>
+      <div class="grid2">
+        <div class="field"><label class="lbl" for="mrHn">Hips</label>
+          <input id="mrHn" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+        <div class="field"><label class="lbl" for="mrVn">Valleys</label>
+          <input id="mrVn" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+      </div>
+      <div class="field"><label class="lbl" for="mrP">Pitch (rise per 12" of run)</label>
+        <input id="mrP" type="number" inputmode="decimal" step="any" min="0" value="6"></div>
+      <div data-dim="mrHr" data-label="Hip run (half the span, wall to ridge plus overhang)" data-ft="13" data-in="0"></div>
+      <div data-dim="mrVr" data-label="Valley run (half the span of the smaller roof, plus overhang)" data-ft="13" data-in="0"></div>
+    </div>
+    <div class="card" id="mrHvOut" aria-live="polite"></div>
+  </section>
+
+  <!-- WALLS -->
+  <section id="tab-walls" class="app" aria-label="Metal walls" hidden>
+    <div class="card">
+      <h2>Building</h2>
+      <div data-dim="wlL" data-label="Building length (side walls)" data-ft="40" data-in="0"></div>
+      <div data-dim="wlW" data-label="Building width (end walls)" data-ft="30" data-in="0"></div>
+      <div class="field"><label class="lbl" for="wlP">Roof pitch (rise per 12" of run)</label>
+        <input id="wlP" type="number" inputmode="decimal" step="any" min="0" value="6"></div>
+      <button type="button" class="btn" id="wlUse">Pull length, width and pitch from the Roof tab</button>
+    </div>
+    <div class="card">
+      <h2>Measured panel lengths</h2>
+      <p class="hint">Measure from the J trim at the top down to the rat guard or the slab notch. A length left at 0" uses the calculated length instead.</p>
+      <div data-dim="wlM1" data-label="Side wall 1, panel length" data-ft="0" data-in="0"></div>
+      <div data-dim="wlM2" data-label="Side wall 2, panel length" data-ft="0" data-in="0"></div>
+      <div data-dim="wlME" data-label="End walls at the eave, panel length" data-ft="0" data-in="0"></div>
+    </div>
+    <div class="card">
+      <h2>Wall metal</h2>
+      <div class="field"><label class="lbl" for="wlCov">Panel coverage</label>
+        <select id="wlCov">
+          <option value="36" selected>36" (Panel-Loc Plus, R-panel)</option>
+          <option value="24">24"</option>
+          <option value="18">18"</option>
+          <option value="16">16"</option>
+          <option value="12">12"</option>
+        </select></div>
+      <div class="field"><label class="lbl" for="wlMode">Base detail</label>
+        <select id="wlMode">
+          <option value="rat" selected>Rat guard (metal starts above the slab)</option>
+          <option value="notch">Slab notch (metal sits on the notch)</option>
+        </select></div>
+      <div data-dim="wlB" data-label="Metal starts at (height above the slab)" data-unit="in" data-ft="0" data-in="3"></div>
+      <div data-dim="wlN" data-label="Notch depth (metal runs below the slab top)" data-unit="in" data-ft="0" data-in="1" data-fr="8"></div>
+      <div data-dim="wlH" data-label="Wall height for calculated lengths (slab to top of wall)" data-ft="12" data-in="0"></div>
+      <div data-dim="wlT" data-label="Extra length at the top for calculated lengths" data-unit="in" data-ft="0" data-in="0"></div>
+      <div data-dim="wlGx" data-label="Extra length on gable panels (added to every end wall panel)" data-unit="in" data-ft="0" data-in="3"></div>
+    </div>
+    <div class="card">
+      <h2>Openings</h2>
+      <div data-dim="wlO1" data-label="Side wall 1, full-height openings (total width)" data-ft="0" data-in="0"></div>
+      <div data-dim="wlO2" data-label="Side wall 2, full-height openings (total width)" data-ft="0" data-in="0"></div>
+      <div data-dim="wlOe" data-label="End walls, full-height openings (total width)" data-ft="0" data-in="0"></div>
+    </div>
+    <div class="card" id="wlOut" aria-live="polite"></div>
+    <div class="card" id="wlCut" aria-live="polite"></div>
+  </section>
+
+  <!-- SOFFIT -->
+  <section id="tab-soffit" class="app" aria-label="Soffit" hidden>
+    <div class="card">
+      <h2>Building</h2>
+      <div data-dim="sfL" data-label="Building length (eave run)" data-ft="40" data-in="0"></div>
+      <div data-dim="sfW" data-label="Building width (end walls)" data-ft="30" data-in="0"></div>
+      <div class="field"><label class="lbl" for="sfP">Roof pitch (rise per 12" of run)</label>
+        <input id="sfP" type="number" inputmode="decimal" step="any" min="0" value="6"></div>
+      <button type="button" class="btn" id="sfUse">Pull size, pitch and eave overhang from the Roof tab</button>
+    </div>
+    <div class="card">
+      <h2>Soffit</h2>
+      <div class="grid2">
+        <div class="field"><label class="lbl" for="sfCov">Panel coverage</label>
+          <select id="sfCov">
+            <option value="12">12"</option>
+            <option value="16" selected>16"</option>
+            <option value="24">24"</option>
+          </select></div>
+        <div class="field"><label class="lbl" for="sfCustom">Other coverage (in)</label>
+          <input id="sfCustom" type="number" inputmode="decimal" step="any" min="0" value="0"></div>
+      </div>
+      <div data-dim="sfEo" data-label="Side wall (eave) overhang depth" data-unit="in" data-ft="1" data-in="0"></div>
+      <div data-dim="sfRo" data-label="End wall (rake) overhang depth" data-unit="in" data-ft="0" data-in="8"></div>
+      <div data-dim="sfTk" data-label="Take off each panel for the channels (total)" data-unit="in" data-ft="0" data-in="0"></div>
+    </div>
+    <div class="card" id="sfOut" aria-live="polite"></div>
+  </section>
+
+  <!-- ORDER -->
+  <section id="tab-order" class="app" aria-label="Metal order" hidden>
+    <div class="card">
+      <h2>Order setup</h2>
+<div class="field"><span class="lbl">Trim lengths in this order</span>
+        <div class="chipset" id="odLens">
+          <label class="chip"><input type="checkbox" id="odL126" data-len="126" checked><span>10' 6"</span></label>
+          <label class="chip"><input type="checkbox" id="odL150" data-len="150"><span>12' 6"</span></label>
+          <label class="chip"><input type="checkbox" id="odL174" data-len="174"><span>14' 6"</span></label>
+          <label class="chip"><input type="checkbox" id="odL198" data-len="198"><span>16' 6"</span></label>
+          <label class="chip"><input type="checkbox" id="odL222" data-len="222"><span>18' 6"</span></label>
+          <label class="chip"><input type="checkbox" id="odL246" data-len="246"><span>20' 6"</span></label>
+        </div></div>
+      <label class="check"><input type="checkbox" id="odSf" checked><span>Include soffit</span></label>
+      <label class="check" id="odGjRow"><input type="checkbox" id="odGj"><span>Add J trim along the gable rakes</span></label>
+      <p class="hint">Pick every trim length you can order. Where one run is longer than a piece, the list mixes your lengths to cover it with the fewest pieces. The lap comes from the Metal tab.</p>
+    </div>
+    <div class="card">
+      <h2>Colors</h2>
+      <div class="grid2">
+        <div class="field"><label class="lbl" for="odPc">Roof panels</label><input id="odPc" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+        <div class="field" id="odWcRow"><label class="lbl" for="odWc">Wall panels</label><input id="odWc" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="odJc">J trim</label><input id="odJc" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="odCc">Corner trim</label><input id="odCc" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="odRgc">Rat guard</label><input id="odRgc" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="odEc">Eave drip edge</label><input id="odEc" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="odRkc">Rake trim</label><input id="odRkc" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="odRdc">Ridge cap</label><input id="odRdc" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="odHc">Hip cap</label><input id="odHc" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="odVc">Valley flashing</label><input id="odVc" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="odSc">Soffit panels</label><input id="odSc" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="odSt">Soffit channel</label><input id="odSt" type="text" list="odColors" value="Charcoal" autocomplete="off"></div>
+      </div>
+      <button type="button" class="btn" id="odMatch">Match all trim to the roof panel color</button>
+      <datalist id="odColors">
+        <option value="Charcoal"></option><option value="Black"></option><option value="White"></option>
+        <option value="Galvalume"></option><option value="Burnished Slate"></option><option value="Barn Red"></option>
+        <option value="Forest Green"></option><option value="Medium Bronze"></option><option value="Dark Bronze"></option>
+        <option value="Light Stone"></option><option value="Tan"></option><option value="Brown"></option>
+        <option value="Royal Blue"></option><option value="Ash Gray"></option><option value="Clay"></option>
+      </datalist>
+      <p class="hint">These colors are examples. Type or pick yours before you copy the order.</p>
+    </div>
+    <div class="card" id="odOut" aria-live="polite"></div>
+  </section>
+
+</div>
+
+<nav class="tabs" aria-label="Sections"><div class="tabs-in">
+  <div class="subtabs" id="subtabs" role="tablist" aria-label="Subsections" hidden></div>
+  <div class="maintabs" id="tabs" role="tablist" aria-label="Main sections">
+    <button type="button" role="tab" data-main="calc">Calculator</button>
+    <button type="button" role="tab" data-main="framing">Framing</button>
+    <button type="button" role="tab" data-main="metal">Metal</button>
+    <button type="button" role="tab" data-main="order">Order</button>
+  </div>
+</div></nav>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-back" id="shBack"></div>
+  <div class="sheet-panel" id="shPanel" role="dialog" aria-modal="true" aria-label="Enter a measurement" tabindex="-1">
+    <div class="sheet-head">
+      <span class="lbl" id="shLabel"></span>
+      <button type="button" class="sheet-x" id="shClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="sheet-val" id="shVal" aria-live="polite">0</div>
+    <div class="fracs" id="shFracs">
+      <button type="button" data-f="0.0625" aria-label="add one sixteenth">1/16</button>
+      <button type="button" data-f="0.125" aria-label="add one eighth">1/8</button>
+      <button type="button" data-f="0.25" aria-label="add one quarter">1/4</button>
+      <button type="button" data-f="0.375" aria-label="add three eighths">3/8</button>
+      <button type="button" data-f="0.5" aria-label="add one half">1/2</button>
+      <button type="button" data-f="0.625" aria-label="add five eighths">5/8</button>
+      <button type="button" data-f="0.75" aria-label="add three quarters">3/4</button>
+      <button type="button" data-f="0.875" aria-label="add seven eighths">7/8</button>
+    </div>
+    <div class="keys" id="shKeys">
+      <button type="button" data-s="7">7</button>
+      <button type="button" data-s="8">8</button>
+      <button type="button" data-s="9">9</button>
+      <button type="button" class="op" data-s="bs" aria-label="backspace">&#9003;</button>
+      <button type="button" data-s="4">4</button>
+      <button type="button" data-s="5">5</button>
+      <button type="button" data-s="6">6</button>
+      <button type="button" class="unit" data-s="ft" aria-label="feet">'</button>
+      <button type="button" data-s="1">1</button>
+      <button type="button" data-s="2">2</button>
+      <button type="button" data-s="3">3</button>
+      <button type="button" class="unit" data-s="in" aria-label="inches">"</button>
+      <button type="button" data-s="0">0</button>
+      <button type="button" data-s=".">.</button>
+      <button type="button" class="op" data-s="c" aria-label="clear">C</button>
+      <button type="button" class="eq" data-s="next" id="shNext">Next</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var gcd = function (a, b) { return b ? gcd(b, a % b) : a; };
+  var DEN = 16;
+  var TABS = ['tape', 'frame', 'roof', 'metal', 'walls', 'soffit', 'order', 'stairs'];
+  var currentTab = 'tape';
+
+  /* ---------- formatting ---------- */
+  function trim(x, dp) { return isFinite(x) ? String(parseFloat(x.toFixed(dp == null ? 3 : dp))) : '—'; }
+  function fracStr(n, d) { if (!n) return ''; var g = gcd(n, d); return (n / g) + '/' + (d / g); }
+  function fmtLen(inches, den) {
+    var D = den || DEN;
+    if (!isFinite(inches)) return '—';
+    var neg = inches < 0;
+    var t = Math.round(Math.abs(inches) * D);
+    if (t === 0) return '0"';
+    var perFt = 12 * D;
+    var ft = Math.floor(t / perFt);
+    var rem = t - ft * perFt;
+    var inch = Math.floor(rem / D);
+    var n = rem - inch * D;
+    var parts = [];
+    if (ft) parts.push(ft + "'");
+    if (inch || n) {
+      var s = '';
+      if (inch) s += inch;
+      if (n) s += (inch ? ' ' : '') + fracStr(n, D);
+      parts.push(s + '"');
+    }
+    return (neg ? '−' : '') + parts.join(' ');
+  }
+  function fmtVal(v) {
+    if (!v) return '';
+    if (v.t === 'len') return fmtLen(v.v);
+    if (v.t === 'area') return trim(v.v / 144, 2) + ' sq ft';
+    return trim(v.v, 4);
+  }
+  function altText(v) {
+    if (!v) return '';
+    if (v.t === 'len') return trim(v.v, 3) + ' in  ·  ' + trim(v.v / 12, 3) + ' ft  ·  ' + Math.round(v.v * 25.4) + ' mm';
+    if (v.t === 'area') return trim(v.v, 1) + ' sq in  ·  ' + trim(v.v / 144 * 0.092903, 2) + ' sq m';
+    return '';
+  }
+
+  /* ---------- storage (optional convenience) ---------- */
+  var KEY = 'jobsite-calculator-v1';
+  function save() {
+    try {
+      var o = {};
+      $$('input[id],select[id]').forEach(function (el) { o[el.id] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value; });
+      localStorage.setItem(KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function restore() {
+    try {
+      var o = JSON.parse(localStorage.getItem(KEY)) || {};
+      Object.keys(o).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (el.tagName === 'SELECT') {
+          if (Array.prototype.some.call(el.options, function (op) { return op.value === o[id]; })) el.value = o[id];
+        } else if (el.type === 'checkbox') { el.checked = o[id] === '1'; } else { el.value = o[id]; }
+      });
+    } catch (e) {}
+  }
+
+  /* ---------- dimension fields (feet, inches, fraction) ---------- */
+  function dimText(inches) { return fmtLen(inches, 16); }
+  function refreshDim(id) {
+    var b = $('#' + id + '-btn');
+    if (!b) return;
+    var txt = dimText(readDim(id));
+    b.textContent = txt;
+    b.setAttribute('aria-label', b.dataset.label + ', ' + txt + '. Tap to change.');
+  }
+  function refreshAllDims() { $$('[data-dim]').forEach(function (el) { refreshDim(el.dataset.dim); }); }
+  function hydrateDims() {
+    $$('[data-dim]').forEach(function (el) {
+      var id = el.dataset.dim, lab = el.dataset.label, unit = el.dataset.unit || 'ft';
+      var fr = el.dataset.fr ? String(el.dataset.fr / 16) : '0';
+      el.className = 'field';
+      el.innerHTML = '<span class="lbl">' + lab + '</span>' +
+        '<button type="button" class="dimbtn" id="' + id + '-btn" data-id="' + id + '" data-unit="' + unit + '" data-label="' + lab + '"></button>' +
+        '<input type="hidden" id="' + id + '-ft" value="' + (el.dataset.ft || 0) + '">' +
+        '<input type="hidden" id="' + id + '-in" value="' + (el.dataset.in || 0) + '">' +
+        '<input type="hidden" id="' + id + '-fr" value="' + fr + '">';
+      refreshDim(id);
+    });
+  }
+  function readDim(id) {
+    var ft = parseFloat($('#' + id + '-ft').value) || 0;
+    var inch = parseFloat($('#' + id + '-in').value) || 0;
+    var fr = parseFloat($('#' + id + '-fr').value) || 0;
+    return ft * 12 + inch + fr;
+  }
+  function rowsHTML(list) {
+    return '<dl class="rows">' + list.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
+  }
+  function tile(label, big, sub) { return '<div class="tile"><small>' + label + '</small><b>' + big + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>'; }
+
+  /* ---------- tape calculator ---------- */
+  var T = { acc: null, op: null, e: fresh(), log: [], done: false, msg: '' };
+  var OPSYM = { add: '+', sub: '−', mul: '×', div: '÷' };
+  function fresh() { return { ft: null, inch: 0, frac: 0, buf: '', len: false }; }
+
+  function entryVal(e) {
+    var has = e.ft !== null || e.inch > 0 || e.frac > 0 || e.len;
+    var inch = e.inch;
+    if (e.buf !== '') {
+      var n = parseFloat(e.buf) || 0;
+      if (!has) return { t: 'num', v: n };
+      inch += n;
+    } else if (!has) return null;
+    return { t: 'len', v: (e.ft || 0) * 12 + inch + e.frac };
+  }
+  function entryText(e) {
+    var s = '';
+    if (e.ft !== null) s += e.ft + "' ";
+    var ip = '';
+    if (e.inch > 0) ip += trim(e.inch);
+    if (e.frac > 0) ip += (ip ? ' ' : '') + fracStr(Math.round(e.frac * 16), 16);
+    if (ip) s += ip + '" ';
+    if (e.buf) s += e.buf + ((e.ft !== null || ip) ? '"' : '');
+    return s.trim();
+  }
+  function apply(a, op, b) {
+    var ta = a.t, tb = b.t, x = a.v, y = b.v;
+    if (op === 'add' || op === 'sub') {
+      if (ta !== tb) {
+        if (ta === 'num' && tb === 'len') ta = 'len';
+        else if (tb === 'num' && ta === 'len') tb = 'len';
+        else return { err: "Can't add those units" };
+      }
+      return { t: ta, v: op === 'add' ? x + y : x - y };
+    }
+    if (op === 'mul') {
+      if (ta === 'len' && tb === 'len') return { t: 'area', v: x * y };
+      if (ta === 'num') return { t: tb, v: x * y };
+      if (tb === 'num') return { t: ta, v: x * y };
+      return { err: "Can't multiply those" };
+    }
+    if (y === 0) return { err: 'Divide by zero' };
+    if (tb === 'num') return { t: ta, v: x / y };
+    if (ta === 'len' && tb === 'len') return { t: 'num', v: x / y };
+    if (ta === 'area' && tb === 'len') return { t: 'len', v: x / y };
+    if (ta === 'area' && tb === 'area') return { t: 'num', v: x / y };
+    return { err: "Can't divide those" };
+  }
+  function startFresh() { if (T.done) { T.acc = null; T.op = null; T.done = false; } }
+  function logLine(a, op, b, r) { T.log.push(fmtVal(a) + ' ' + OPSYM[op] + ' ' + fmtVal(b) + ' = ' + fmtVal(r)); if (T.log.length > 12) T.log.shift(); }
+  function flash(m) { T.msg = m; renderTape(); setTimeout(function () { T.msg = ''; renderTape(); }, 1800); }
+
+  function key(k) {
+    var e = T.e;
+    if (/^[0-9.]$/.test(k)) {
+      startFresh();
+      if (k === '.' && e.buf.indexOf('.') >= 0) return;
+      if (e.buf.length >= 8) return;
+      e.buf += (k === '.' && e.buf === '') ? '0.' : k;
+    } else if (k === 'ft') {
+      startFresh();
+      if (e.buf === '') return;
+      e.ft = parseFloat(e.buf) || 0; e.buf = ''; e.len = true;
+    } else if (k === 'in') {
+      startFresh();
+      if (e.buf === '') return;
+      e.inch += parseFloat(e.buf) || 0; e.buf = ''; e.len = true;
+    } else if (k === 'bs') {
+      if (T.done) return;
+      if (e.buf) e.buf = e.buf.slice(0, -1);
+      else if (e.frac > 0) e.frac = 0;
+      else if (e.inch > 0) e.inch = 0;
+      else if (e.ft !== null) { e.ft = null; }
+      if (e.ft === null && e.inch === 0 && e.frac === 0 && e.buf === '') e.len = false;
+    } else if (k === 'c') {
+      var empty = T.acc === null && entryVal(e) === null;
+      if (empty) T.log = [];
+      T.acc = null; T.op = null; T.e = fresh(); T.done = false;
+    } else if (k === 'eq') {
+      if (T.done) return;
+      var v = entryVal(e);
+      if (T.acc === null || T.op === null || v === null) {
+        if (v !== null) { T.acc = v; T.op = null; T.done = true; T.e = fresh(); }
+      } else {
+        var r = apply(T.acc, T.op, v);
+        if (r.err) return flash(r.err);
+        logLine(T.acc, T.op, v, r);
+        T.acc = r; T.op = null; T.done = true; T.e = fresh();
+      }
+    } else if (OPSYM[k]) {
+      if (T.done) { T.done = false; T.op = k; T.e = fresh(); renderTape(); return; }
+      var v2 = entryVal(e);
+      if (v2 === null) { if (T.acc !== null) T.op = k; renderTape(); return; }
+      if (T.acc === null || T.op === null) T.acc = v2;
+      else {
+        var r2 = apply(T.acc, T.op, v2);
+        if (r2.err) return flash(r2.err);
+        logLine(T.acc, T.op, v2, r2);
+        T.acc = r2;
+      }
+      T.op = k; T.e = fresh();
+    }
+    renderTape();
+  }
+  function addFrac(f) {
+    startFresh();
+    var e = T.e;
+    if (e.buf !== '') { e.inch += parseFloat(e.buf) || 0; e.buf = ''; }
+    e.len = true;
+    e.frac += f;
+    while (e.frac >= 1 - 1e-9) { e.inch += 1; e.frac -= 1; }
+    if (e.frac < 1e-9) e.frac = 0;
+    renderTape();
+  }
+  function curVal() {
+    if (T.done) return T.acc;
+    var v = entryVal(T.e);
+    return v || T.acc;
+  }
+  function renderTape() {
+    $('#log').innerHTML = T.log.slice(-4).map(function (l) { return '<div>' + l + '</div>'; }).join('');
+    $('#expr').textContent = (!T.done && T.acc !== null && T.op) ? fmtVal(T.acc) + ' ' + OPSYM[T.op] : '';
+    var txt = T.done ? fmtVal(T.acc) : entryText(T.e);
+    $('#entry').textContent = txt || '0';
+    $('#alts').textContent = T.msg || ((T.done || entryVal(T.e)) ? altText(curVal()) : '');
+  }
+
+  /* ---------- framing ---------- */
+  function calcFrame() {
+    var L = readDim('fwL'), RO = readDim('fwRO');
+    var out = $('#fwOut');
+    if (L <= 0) { out.innerHTML = '<p class="hint">Enter the wall length.</p>'; return; }
+    var stud = parseFloat($('#fwH').value), sp = parseFloat($('#fwSp').value);
+    var cor = Math.max(0, parseInt($('#fwCor').value, 10) || 0);
+    var opn = Math.max(0, parseInt($('#fwOpn').value, 10) || 0);
+    var plate = parseFloat($('#fwPl').value), waste = parseFloat($('#fwWaste').value);
+    var base = Math.ceil(L / sp - 1e-9) + 1;
+    var perOpen = Math.max(0, 4 - Math.floor(RO / sp));
+    var studs = base + cor * 2 + opn * perOpen;
+    var buy = Math.ceil(studs * (1 + waste) - 1e-9);
+    var plateLin = L * 3 / 12;
+    var platePcs = Math.ceil(L * 3 / (plate * 12) * (1 + waste) - 1e-9);
+    var wallH = stud + 4.5;
+    var sheets = Math.ceil(L * wallH / 4608 * (1 + waste) - 1e-9);
+    var marks = [];
+    for (var m = sp; m < L - 1e-6 && marks.length < 60; m += sp) marks.push(fmtLen(m - 0.75));
+    var rows = [
+      ['Studs to frame', base + ' common + ' + (cor * 2) + ' corner + ' + (opn * perOpen) + ' opening = ' + studs],
+      ['Framed wall height', fmtLen(wallH)],
+      ['Plates, 1 bottom + 2 top', trim(plateLin, 0) + ' lineal ft']
+    ];
+    if (opn > 0) rows.push(['Headers', opn + ' at ' + fmtLen(RO + 3)]);
+    rows.push(['Sheathing, 4x8 sheets', sheets]);
+    out.innerHTML =
+      '<div class="tiles">' + tile('Studs to buy', buy, studs + ' + ' + Math.round(waste * 100) + '% waste') + tile('Plates', platePcs, platePcs === 1 ? 'piece' : 'pieces of ' + plate + ' ft') + '</div>' +
+      rowsHTML(rows) +
+      '<div class="field"><span class="lbl">Stud marks at ' + sp + '" O.C.</span><div class="marks">' + marks.join('  ·  ') + (marks.length >= 60 ? ' …' : '') + '</div></div>' +
+      '<p class="hint">Hook the tape on the end of the plate. Make each mark, then set the stud on the far side of it, so studs center on ' + sp + '" and a 4 ft sheet edge lands mid-stud. Add an end stud at 0 and at the wall end. Each corner adds 2 studs and each opening adds 2 kings and 2 jacks less the studs it removes. Cripples, sills, blocking and fire stops are not counted. Header size comes from your plans. Sheathing is not reduced for openings.</p>';
+  }
+
+  /* ---------- metal roofing ---------- */
+  var TRIM_STOCK = [126, 150, 174, 198, 222, 246];
+  var PROF = { plp: { cov: 36, rib: 9, dbl: true }, r: { cov: 36, rib: 12, dbl: false }, ss24: { cov: 24 }, ss18: { cov: 18 }, ss16: { cov: 16 }, ss12: { cov: 12 } };
+  function trimPcs(len, P, lap) { return len <= P + 1e-9 ? 1 : Math.ceil((len - lap) / (P - lap) - 1e-9); }
+  function trimText(len, runs, P, lap) {
+    var n = trimPcs(len, P, lap);
+    var s = (n * runs) + ' pcs of ' + fmtLen(P) + '<small>' + runs + (runs === 1 ? ' run of ' : ' runs of ') + fmtLen(len) + '</small>';
+    var one = TRIM_STOCK.filter(function (x) { return x >= len - 1e-9; })[0];
+    if (n > 1 && one) s += '<small>or ' + runs + ' pcs of ' + fmtLen(one) + ', no lap</small>';
+    return s;
+  }
+  function roofData() {
+    var sl = readDim('mrSl'), L = readDim('mrLen'), eo = readDim('mrEo'), rg = readDim('mrRg');
+    var panelLen = sl + eo - rg;
+    if (sl <= 0 || L <= 0 || panelLen <= 0) return null;
+    var gable = $('#mrType').value === 'gable', planes = gable ? 2 : 1;
+    var pf = PROF[$('#mrCov').value] || PROF.plp;
+    var cov = pf.cov, pur = Math.min(50, Math.max(1, parseFloat($('#mrPur').value) || 24));
+    var exposed = !!pf.rib;
+    var perPlane = Math.ceil(L / cov - 1e-9), panels = perPlane * planes;
+    var lineRows = Math.ceil(panelLen / pur - 1e-9) + 1;
+    var ribs = exposed ? Math.round(cov / pf.rib) : 1;
+    var perPanel = exposed ? ribs * lineRows + (pf.dbl ? ribs : 0) : lineRows;
+    var fasteners = Math.ceil(panels * perPanel * 1.05 - 1e-9);
+    var bag = parseInt($('#mrBag').value, 10) || 250;
+    var sel = $('#mrCov');
+    return {
+      sl: sl, L: L, gable: gable, planes: planes, cov: cov, exposed: exposed, perPlane: perPlane, panels: panels,
+      panelLen: panelLen, orderLen: Math.ceil(panelLen - 1e-9), area: sl * L * planes / 144, ribs: ribs,
+      fasteners: fasteners, bag: bag, bags: Math.ceil(fasteners / bag - 1e-9),
+      profName: sel.options[sel.selectedIndex].text,
+      perRowText: !exposed ? '1 clip per panel, each purlin line' : (pf.dbl ? ribs + ' per row, ' + (ribs * 2) + ' on the bottom row' : ribs + ' per row, bottom to top'),
+      patternText: !exposed ? 'one clip per panel at each purlin line' : (pf.dbl ? 'a screw on each side of every rib on the bottom row, then one per rib on every row above' : 'one per rib on every row, bottom to top')
+    };
+  }
+  function calcMetal() {
+    var out = $('#mrOut');
+    var d = roofData();
+    if (!d) { out.innerHTML = '<p class="hint">Enter the slope length and the roof length.</p>'; return; }
+    var P = parseFloat($('#mrTrim').value), lap = parseFloat($('#mrLap').value);
+    out.innerHTML =
+      '<div class="tiles">' + tile('Panels', d.panels, d.perPlane + ' per plane' + (d.planes > 1 ? ' × ' + d.planes : '')) + tile('Panel length', fmtLen(d.orderLen), 'cut length, whole inch') + '</div>' +
+      rowsHTML([
+        ['Roof area', trim(d.area, 0) + ' sq ft<small>' + trim(d.area / 100, 1) + ' squares</small>'],
+        ['Panel lineal feet', trim(d.panels * d.orderLen / 12, 0) + ' ft'],
+        [d.exposed ? 'Screws' : 'Clips', d.bags + (d.bags === 1 ? ' bag' : ' bags') + '<small>' + d.fasteners + ' ' + (d.exposed ? 'screws' : 'clips') + ' with 5% extra, bags of ' + d.bag + '</small><small>' + d.perRowText + '</small>'],
+        ['Eave drip edge', trimText(d.L, d.planes, P, lap)],
+        ['Rake trim', trimText(d.sl, d.gable ? 4 : 2, P, lap)],
+        [d.gable ? 'Ridge cap' : 'High-side flashing', trimText(d.L, 1, P, lap)]
+      ]) +
+      '<p class="hint">Panels round up, so the last one on each plane gets cut narrower. Trim counts use your piece length and a ' + lap + '" lap where a run needs more than one piece. Fastening pattern: ' + d.patternText + '. Penetrations and closures are not counted. Most installers order one or two spare panels.</p>';
+  }
+  function hipData() {
+    var p = parseFloat($('#mrP').value) || 0;
+    var hf = Math.sqrt(p * p + 288) / 12;
+    return {
+      hf: hf, hl: readDim('mrHr') * hf, vl: readDim('mrVr') * hf,
+      hn: Math.max(0, parseInt($('#mrHn').value, 10) || 0), vn: Math.max(0, parseInt($('#mrVn').value, 10) || 0)
+    };
+  }
+  function calcHip() {
+    var out = $('#mrHvOut');
+    var h = hipData();
+    var P = parseFloat($('#mrTrim').value), lap = parseFloat($('#mrLap').value);
+    var rows = [['Hip and valley factor', trim(h.hf, 4)]];
+    if (h.hn > 0) rows.push(['Hip cap, ' + h.hn + (h.hn === 1 ? ' hip' : ' hips'), trimText(h.hl, h.hn, P, lap)]);
+    if (h.vn > 0) rows.push(['Valley flashing, ' + h.vn + (h.vn === 1 ? ' valley' : ' valleys'), trimText(h.vl, h.vn, P, lap)]);
+    out.innerHTML =
+      '<div class="tiles">' + tile('One hip', fmtLen(h.hl), trim(h.hl, 2) + ' in') + tile('One valley', fmtLen(h.vl), trim(h.vl, 2) + ' in') + '</div>' +
+      rowsHTML(rows) +
+      '<p class="hint">Length is along the hip or valley line from the eave to the ridge: run × √(pitch² + 288) ÷ 12. Panels that meet a hip or valley are cut at an angle, so order them to the long point.</p>';
+  }
+  function setDim(id, inches) {
+    var ft = Math.floor(inches / 12 + 1e-9), rem = inches - ft * 12;
+    var inch = Math.floor(rem + 1e-9), fr = Math.round((rem - inch) * 16) / 16;
+    if (fr >= 1) { inch += 1; fr = 0; }
+    if (inch >= 12) { ft += 1; inch -= 12; }
+    $('#' + id + '-ft').value = ft;
+    $('#' + id + '-in').value = inch;
+    $('#' + id + '-fr').value = String(fr);
+    refreshDim(id);
+  }
+
+  /* ---------- metal walls ---------- */
+  function wallData() {
+    var notch = $('#wlMode').value === 'notch';
+    var L = readDim('wlL'), W = readDim('wlW'), H = readDim('wlH'), T = readDim('wlT'), gx = readDim('wlGx');
+    var B = notch ? -readDim('wlN') : readDim('wlB');
+    var m1 = readDim('wlM1'), m2 = readDim('wlM2'), me = readDim('wlME');
+    var o1 = readDim('wlO1'), o2 = readDim('wlO2'), oE = readDim('wlOe');
+    var p = parseFloat($('#wlP').value) || 0, cov = parseFloat($('#wlCov').value);
+    var calc = H - B + T;
+    var len1 = m1 > 0 ? m1 : calc, len2 = m2 > 0 ? m2 : calc, lenE = me > 0 ? me : calc;
+    var d = { notch: notch, bad: true };
+    if (L <= 0 || W <= 0 || len1 <= 0 || len2 <= 0 || lenE <= 0) return d;
+    var perSide = Math.ceil(L / cov - 1e-9), perEnd = Math.ceil(W / cov - 1e-9);
+    var slope = p / 12, half = W / 2;
+    function tri(x) { return Math.min(x, W - x) * slope; }
+    var cuts = [], k, x0, x1, lo, hi, isPeak;
+    for (k = 0; k < perEnd && k < 60; k++) {
+      x0 = k * cov; x1 = Math.min(W, (k + 1) * cov);
+      isPeak = x0 < half - 1e-9 && x1 > half + 1e-9;
+      lo = Math.min(tri(x0), tri(x1));
+      hi = isPeak ? tri(half) : Math.max(tri(x0), tri(x1));
+      cuts.push({ n: k + 1, x0: x0, shortLen: lenE + lo + gx, longLen: lenE + hi + gx, peak: isPeak });
+    }
+    return {
+      bad: false, notch: notch, L: L, W: W, B: B, H: H, p: p, cov: cov,
+      gx: gx, m1: m1, m2: m2, me: me, len1: len1, len2: len2, lenE: lenE,
+      perSide: perSide, perEnd: perEnd,
+      n1: Math.max(0, perSide - Math.floor(o1 / cov + 1e-9)), n2: Math.max(0, perSide - Math.floor(o2 / cov + 1e-9)),
+      endTotal: Math.max(0, 2 * perEnd - Math.floor(oE / cov + 1e-9)), endRemoved: Math.min(2 * perEnd, Math.floor(oE / cov + 1e-9)),
+      rise: half * slope, ang: Math.atan(slope) * 180 / Math.PI, cuts: cuts
+    };
+  }
+  function calcWalls() {
+    var out = $('#wlOut'), cut = $('#wlCut');
+    var notch = $('#wlMode').value === 'notch';
+    $('#wlB-btn').closest('.field').hidden = notch;
+    $('#wlN-btn').closest('.field').hidden = !notch;
+    var w = wallData();
+    if (w.bad) {
+      out.innerHTML = '<p class="hint">Enter the building size, then either measured panel lengths or a wall height taller than the base height.</p>';
+      cut.hidden = true;
+      return;
+    }
+    cut.hidden = false;
+    var Pc = parseFloat($('#mrTrim').value), lap = parseFloat($('#mrLap').value);
+    var src = function (m) { return m > 0 ? 'measured' : 'calculated'; };
+    var rows = [
+      ['Total wall panels', w.n1 + w.n2 + w.endTotal],
+      ['Side wall 1', w.n1 + ' × ' + fmtLen(Math.ceil(w.len1 - 1e-9)) + '<small>' + src(w.m1) + '</small>'],
+      ['Side wall 2', w.n2 + ' × ' + fmtLen(Math.ceil(w.len2 - 1e-9)) + '<small>' + src(w.m2) + '</small>'],
+      ['End walls at the eave', fmtLen(Math.ceil(w.lenE - 1e-9)) + '<small>' + src(w.me) + '</small>'],
+      ['Gable peak above the wall', fmtLen(w.rise)],
+      ['Gable top cut angle', trim(w.ang, 2) + '°'],
+      ['Corner trim, 4 corners', trimText(w.lenE, 4, Pc, lap)]
+    ];
+    if (!w.notch) rows.push(['Rat guard, side walls', trimText(w.L, 2, Pc, lap)], ['Rat guard, end walls', trimText(w.W, 2, Pc, lap)]);
+    var calcNote = w.notch
+      ? 'Calculated lengths run ' + fmtLen(-w.B) + ' below the top of the slab, where the metal sits on the notch, up to the top of the wall at ' + fmtLen(w.H) + '.'
+      : 'Calculated lengths start ' + fmtLen(w.B) + ' above the slab and run up to the top of the wall at ' + fmtLen(w.H) + '.';
+    out.innerHTML =
+      '<h2>Wall panels</h2>' +
+      '<div class="tiles">' + tile('Side walls', w.n1 + w.n2, w.perSide + ' per wall × 2') + tile('End walls', w.endTotal, w.perEnd + ' per wall × 2') + '</div>' +
+      rowsHTML(rows) +
+      '<p class="hint">Measured lengths are used exactly as entered. ' + calcNote + ' Openings only remove whole panels. Short pieces above or below doors and windows are not counted. Trim counts use the piece length and lap from the Metal tab.</p>';
+    var trs = w.cuts.map(function (c) {
+      return '<tr><td>' + c.n + (c.peak ? ' peak' : '') + '</td><td>' + fmtLen(c.x0) + '</td><td>' + fmtLen(c.shortLen) + '</td><td>' + fmtLen(c.longLen) + '</td></tr>';
+    }).join('');
+    cut.innerHTML =
+      '<h2>Gable end cut list</h2>' +
+      '<div class="tbl"><table class="jk"><thead><tr><th>Panel</th><th>From corner</th><th>Short</th><th>Long</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
+      '<p class="hint">One end wall, panels laid out from one corner. Both end walls are the same, so cut two of each. Short and long are the low and high points of the angled top cut, measured from the bottom of the panel' + (w.gx > 0 ? ', including ' + fmtLen(w.gx) + ' extra' : '') + '. The peak panel is long in the middle and short on both edges. The last panel is cut narrower than ' + w.cov + '".</p>';
+  }
+
+  /* ---------- soffit ---------- */
+  function soffitData() {
+    var cov = parseFloat($('#sfCov').value) || 16;
+    var cc = parseFloat($('#sfCustom').value) || 0;
+    if (cc > 0) cov = cc;
+    var L = readDim('sfL'), W = readDim('sfW'), eo = readDim('sfEo'), ro = readDim('sfRo'), take = readDim('sfTk');
+    var p = parseFloat($('#sfP').value) || 0, cf = Math.sqrt(p * p + 144) / 12;
+    if (L <= 0 || W <= 0 || (eo <= 0 && ro <= 0)) return null;
+    var eaveRun = L + 2 * ro;
+    var rakeSlope = (W / 2 + eo) * cf;
+    var eavePer = eo > 0 ? Math.ceil(eaveRun / cov - 1e-9) : 0;
+    var rakePer = ro > 0 ? Math.ceil(rakeSlope / cov - 1e-9) : 0;
+    return {
+      cov: cov, L: L, W: W, eo: eo, ro: ro, cf: cf,
+      eaveRun: eaveRun, rakeSlope: rakeSlope, wallRake: W / 2 * cf,
+      eavePer: eavePer, rakePer: rakePer, eavePanels: eavePer * 2, rakePanels: rakePer * 4,
+      eaveLen: Math.max(0, eo - take), rakeLen: Math.max(0, ro - take)
+    };
+  }
+  function calcSoffit() {
+    var out = $('#sfOut');
+    var d = soffitData();
+    if (!d) { out.innerHTML = '<p class="hint">Enter the building size and at least one overhang depth.</p>'; return; }
+    var P = parseFloat($('#mrTrim').value), lap = parseFloat($('#mrLap').value);
+    var rows = [];
+    if (d.eo > 0) rows.push(['Eave panel length', fmtLen(Math.ceil(d.eaveLen - 1e-9))], ['Eave soffit run, each side', fmtLen(d.eaveRun)]);
+    if (d.ro > 0) rows.push(['Rake panel length', fmtLen(Math.ceil(d.rakeLen - 1e-9))], ['Rake soffit run, each rake', fmtLen(d.rakeSlope)]);
+    if (d.eo > 0) rows.push(['Channel at the wall, eaves', trimText(d.L, 2, P, lap)], ['Channel at the fascia, eaves', trimText(d.eaveRun, 2, P, lap)]);
+    if (d.ro > 0) rows.push(['Channel at the wall, rakes', trimText(d.wallRake, 4, P, lap)], ['Channel at the fascia, rakes', trimText(d.rakeSlope, 4, P, lap)]);
+    out.innerHTML =
+      '<div class="tiles">' +
+      tile('Eave soffit', d.eavePanels, d.eavePer + ' per side × 2') +
+      tile('Rake soffit', d.rakePanels, d.rakePer + ' per rake × 4') + '</div>' +
+      rowsHTML(rows) +
+      '<p class="hint">Panels run across the overhang and sit side by side at ' + trim(d.cov, 2) + '" coverage. The eave soffit runs past the building ends by the rake overhang. The rake soffit follows the roof slope, from the eave tail to the ridge. Panel counts round up, so the last panel on each run is cut narrower. Corner miters, vented panels and the channel at the corners are not counted. Trim counts use the piece length and lap from the Metal tab.</p>';
+  }
+
+  /* ---------- metal order ---------- */
+  function planRun(len, lens, lap) {
+    var big = lens[lens.length - 1];
+    function fit(need) { for (var i = 0; i < lens.length; i++) if (lens[i] >= need - 1e-9) return lens[i]; return null; }
+    var one = fit(len);
+    if (one) return [one];
+    var plan = [big], covered = big;
+    while (len - covered > 1e-9 && plan.length < 40) {
+      var pc = fit(len - covered + lap) || big;
+      plan.push(pc); covered += pc - lap;
+    }
+    return plan;
+  }
+  function buildOrder() {
+    var both = $('#odJob').value === 'both';
+    var r = roofData();
+    if (!r) return { err: 'Enter the roof size on the Metal tab to build the order.' };
+    var w = null;
+    if (both) { w = wallData(); if (w.bad) return { err: 'Enter the building size on the Walls tab to add the walls to the order.' }; }
+    var lens = [];
+    $$('#odLens input').forEach(function (cb) { if (cb.checked) lens.push(parseFloat(cb.dataset.len)); });
+    lens.sort(function (a, b) { return a - b; });
+    if (!lens.length) lens = [126];
+    var lap = parseFloat($('#mrLap').value);
+    var col = function (id) { return ($('#' + id).value || '').trim() || '(set a color)'; };
+    var h = hipData();
+    var panels = [], trimL = [], fast = [], notes = [];
+    panels.push({ qty: r.panels, len: fmtLen(r.orderLen), name: 'Roof panels, ' + r.profName, color: col('odPc') });
+    if (both) {
+      var l1 = Math.ceil(w.len1 - 1e-9), l2 = Math.ceil(w.len2 - 1e-9);
+      if (l1 === l2) {
+        if (w.n1 + w.n2 > 0) panels.push({ qty: w.n1 + w.n2, len: fmtLen(l1), name: 'Side wall panels', color: col('odWc') });
+      } else {
+        if (w.n1 > 0) panels.push({ qty: w.n1, len: fmtLen(l1), name: 'Side wall 1 panels', color: col('odWc') });
+        if (w.n2 > 0) panels.push({ qty: w.n2, len: fmtLen(l2), name: 'Side wall 2 panels', color: col('odWc') });
+      }
+      var byLen = {};
+      w.cuts.forEach(function (c) { var k = Math.ceil(c.longLen - 1e-9); byLen[k] = (byLen[k] || 0) + 2; });
+      Object.keys(byLen).map(Number).sort(function (a, b) { return b - a; }).forEach(function (k) {
+        panels.push({ qty: byLen[k], len: fmtLen(k), name: 'End wall gable panels, cut long point', color: col('odWc') });
+      });
+      if (w.endRemoved > 0) notes.push('Take ' + w.endRemoved + ' end wall panel' + (w.endRemoved === 1 ? '' : 's') + ' off the list for openings.');
+    }
+    function item(name, color, runs) {
+      var map = {};
+      runs.forEach(function (rn) { if (rn.len <= 0) return; planRun(rn.len, lens, lap).forEach(function (pc) { map[pc] = (map[pc] || 0) + rn.n; }); });
+      Object.keys(map).map(Number).sort(function (a, b) { return b - a; }).forEach(function (pc) {
+        trimL.push({ qty: map[pc], len: fmtLen(pc), name: name, color: color });
+      });
+    }
+    item('Eave drip edge', col('odEc'), [{ len: r.L, n: r.planes }]);
+    item('Rake trim', col('odRkc'), [{ len: r.sl, n: r.gable ? 4 : 2 }]);
+    item(r.gable ? 'Ridge cap' : 'High-side flashing', col('odRdc'), [{ len: r.L, n: 1 }]);
+    if (h.hn > 0) item('Hip cap', col('odHc'), [{ len: h.hl, n: h.hn }]);
+    if (h.vn > 0) item('Valley flashing', col('odVc'), [{ len: h.vl, n: h.vn }]);
+    if (both) {
+      var jr = [{ len: w.L, n: 2 }];
+      if ($('#odGj').checked) jr.push({ len: w.W / 2 * Math.sqrt(w.p * w.p + 144) / 12, n: 4 });
+      item('J trim', col('odJc'), jr);
+      item('Corner trim', col('odCc'), [{ len: w.lenE, n: 4 }]);
+      if (!w.notch) item('Rat guard', col('odRgc'), [{ len: w.L, n: 2 }, { len: w.W, n: 2 }]);
+    }
+    if ($('#odSf').checked) {
+      var sd = soffitData();
+      if (sd) {
+        if (sd.eavePanels > 0) panels.push({ qty: sd.eavePanels, len: fmtLen(Math.ceil(sd.eaveLen - 1e-9)), name: 'Soffit panels, eaves', color: col('odSc') });
+        if (sd.rakePanels > 0) panels.push({ qty: sd.rakePanels, len: fmtLen(Math.ceil(sd.rakeLen - 1e-9)), name: 'Soffit panels, rakes', color: col('odSc') });
+        var wr = [], fr = [];
+        if (sd.eo > 0) { wr.push({ len: sd.L, n: 2 }); fr.push({ len: sd.eaveRun, n: 2 }); }
+        if (sd.ro > 0) { wr.push({ len: sd.wallRake, n: 4 }); fr.push({ len: sd.rakeSlope, n: 4 }); }
+        item('Soffit channel at the wall', col('odSt'), wr);
+        item('Soffit channel at the fascia', col('odSt'), fr);
+      }
+    }
+    fast.push({ qty: r.bags, len: r.bag + ' per bag', name: r.exposed ? 'Roof screws' : 'Roof clips', color: '' });
+    if (both) notes.push('Wall screws, closures, sealant and door or window trim are not in this list.');
+    else notes.push('Closures, sealant and penetration flashings are not in this list.');
+    var sections = [{ title: 'Panels', lines: panels }, { title: 'Trim', lines: trimL }, { title: 'Fasteners', lines: fast }];
+    var text = 'METAL ORDER - ' + (both ? 'Roof and walls' : 'Roof only') + '\n';
+    sections.forEach(function (s) {
+      text += '\n' + s.title.toUpperCase() + '\n';
+      s.lines.forEach(function (l) { text += l.qty + ' x ' + l.len + ' - ' + l.name + (l.color ? ' - ' + l.color : '') + '\n'; });
+    });
+    return { sections: sections, notes: notes, text: text, both: both, lens: lens };
+  }
+  var ORDER_TEXT = '';
+  function renderOrder() {
+    var out = $('#odOut');
+    $('#odGjRow').hidden = $('#odJob').value !== 'both';
+    $('#odWcRow').hidden = $('#odJob').value !== 'both';
+    var o = buildOrder();
+    if (o.err) { ORDER_TEXT = ''; out.innerHTML = '<p class="hint">' + o.err + '</p>'; return; }
+    ORDER_TEXT = o.text;
+    var html = '<h2>Metal order</h2><p class="hint">' + (o.both ? 'Roof and walls' : 'Roof only') + '. Trim lengths used: ' + o.lens.map(function (x) { return fmtLen(x); }).join(', ') + '.</p>';
+    o.sections.forEach(function (s) {
+      html += '<div class="field"><span class="lbl">' + s.title + '</span><div class="tbl"><table class="jk"><thead><tr><th>Qty</th><th>Length</th><th>Item</th></tr></thead><tbody>' +
+        s.lines.map(function (l) { return '<tr><td>' + l.qty + '</td><td>' + l.len + '</td><td>' + l.name + (l.color ? '<small>' + l.color + '</small>' : '') + '</td></tr>'; }).join('') +
+        '</tbody></table></div></div>';
+    });
+    html += '<p class="hint">' + o.notes.join(' ') + '</p>' +
+      '<button type="button" class="btn" id="odCopy">Copy order</button>' +
+      '<textarea id="odText" class="ordtext" readonly hidden aria-label="Order text"></textarea>';
+    out.innerHTML = html;
+  }
+
+  /* ---------- stairs ---------- */
+  var stOff = 0;
+  function calcStairs() {
+    var R = readDim('stR'), Tr = readDim('stT');
+    var irc = $('#stCode').value === 'irc';
+    var rMax = irc ? 7.75 : 7, tMin = irc ? 10 : 11;
+    var out = $('#stOut');
+    if (R <= 0) { $('#stN').textContent = '—'; out.innerHTML = '<p class="hint">Enter the total rise from the lower surface to the finished upper floor.</p>'; return; }
+    var n = Math.max(1, Math.ceil(R / rMax - 1e-9) + stOff);
+    var riser = R / n, treads = n - 1, run = treads * Tr;
+    var str = Math.hypot(R, run);
+    var ang = run > 0 ? Math.atan2(R, run) * 180 / Math.PI : 90;
+    var thick = parseFloat($('#stThk').value);
+    var comfort = 2 * riser + Tr;
+    var lumber = [8, 10, 12, 14, 16, 18, 20, 24].filter(function (x) { return x * 12 >= str; })[0] || Math.ceil(str / 12);
+    $('#stN').textContent = n + (n === 1 ? ' riser' : ' risers') + (stOff ? (stOff > 0 ? ' (+' : ' (') + (stOff ? stOff : '') + ')' : '');
+    var pills = [
+      riser <= rMax + 1e-9 ? ['ok', 'Riser within ' + fmtLen(rMax)] : ['warn', 'Riser over the ' + fmtLen(rMax) + ' limit'],
+      Tr >= tMin - 1e-9 ? ['ok', 'Tread at least ' + fmtLen(tMin)] : ['warn', 'Tread under ' + fmtLen(tMin)],
+      (comfort >= 24 && comfort <= 25.5) ? ['ok', '2R + T = ' + trim(comfort, 1) + '"'] : ['warn', '2R + T = ' + trim(comfort, 1) + '" (comfort range 24 to 25)']
+    ];
+    out.innerHTML =
+      '<div class="tiles">' + tile('Riser height', fmtLen(riser), trim(riser, 3) + ' in') + tile('Total run', fmtLen(run), treads + (treads === 1 ? ' tread' : ' treads') + ' at ' + fmtLen(Tr)) + '</div>' +
+      '<div class="pills">' + pills.map(function (p) { return '<span class="pill ' + p[0] + '">' + p[1] + '</span>'; }).join('') + '</div>' +
+      rowsHTML([
+        ['Stringer layout length', fmtLen(str)],
+        ['Lumber length, at least', lumber + ' ft'],
+        ['Stringer angle', trim(ang, 1) + '°'],
+        ['Cut off the bottom by', fmtLen(thick)],
+        ['Bottom riser on stringer', fmtLen(riser - thick)]
+      ]) +
+      '<p class="hint">Treads add their thickness to every step except the one on the ground, so trim the bottom of the stringer by the tread thickness. Limits shown are model code. Confirm with your local building office.</p>';
+  }
+
+  /* ---------- roof ---------- */
+  var PITCHES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+  function calcRoof() {
+    var p = parseFloat($('#rfP').value) || 0;
+    var run = readDim('rfRun'), oh = readDim('rfOh');
+    var bl = readDim('rfBl'), rsp = parseFloat($('#rfSp').value);
+    var f = Math.sqrt(p * p + 144) / 12;
+    var hipF = Math.sqrt(p * p + 288) / 12;
+    var ang = Math.atan(p / 12) * 180 / Math.PI;
+    $$('#chips button').forEach(function (b) { b.setAttribute('aria-pressed', String(parseFloat(b.dataset.p) === p)); });
+    $$('#rfTable tr').forEach(function (r) { r.setAttribute('aria-selected', String(parseFloat(r.dataset.p) === p)); });
+    var rows = [
+      ['Slope angle', trim(ang, 2) + '°'],
+      ['Plumb cut, from rafter edge', trim(90 - ang, 2) + '°'],
+      ['Level cut, from rafter edge', trim(ang, 2) + '°'],
+      ['Hip or valley, same run', fmtLen(run * hipF)],
+      ['Roof area multiplier', trim(f, 4)]
+    ];
+    if (bl > 0) rows.unshift(['Common rafters, both sides', 2 * (Math.ceil(bl / rsp - 1e-9) + 1)]);
+    if (oh > 0) rows.unshift(['Rafter with overhang', fmtLen((run + oh) * f)]);
+    $('#rfOut').innerHTML =
+      '<div class="tiles">' + tile('Common rafter', fmtLen(run * f), 'along the slope') + tile('Rise at ridge', fmtLen(run * p / 12), p + '/12 over ' + fmtLen(run)) + '</div>' +
+      rowsHTML(rows) +
+      '<p class="hint">Rafter length is theoretical, from the ridge line to the outside of the wall. Subtract half the ridge board thickness.</p>';
+  }
+  function calcJacks() {
+    var out = $('#jkOut');
+    var p = parseFloat($('#rfP').value) || 0, run = readDim('rfRun'), oh = readDim('rfOh');
+    var s = parseFloat($('#jkSp').value), th = parseFloat($('#jkT').value);
+    if (run <= 0) { out.innerHTML = '<p class="hint">Enter a run above.</p>'; return; }
+    var cf = Math.sqrt(p * p + 144) / 12, hf = Math.sqrt(p * p + 288) / 12;
+    var hipAng = Math.atan(p / (12 * Math.SQRT2)) * 180 / Math.PI;
+    var face = Math.acos(cf / hf) * 180 / Math.PI;
+    var ded = (th / 2) * Math.SQRT2 * cf;
+    var n = Math.max(0, Math.ceil(run / s - 1e-9) - 1);
+    var rows = [['Hip or valley, wall to ridge', fmtLen(run * hf)]];
+    if (oh > 0) rows.push(['Hip or valley with overhang', fmtLen((run + oh) * hf)]);
+    rows.push(['Hip slope angle', trim(hipAng, 2) + '\u00B0']);
+    rows.push(['Hip plumb cut, from edge', trim(90 - hipAng, 2) + '\u00B0']);
+    rows.push(['Hip level cut, from edge', trim(hipAng, 2) + '\u00B0']);
+    rows.push(['Jack cheek cut, from the edge', trim(face, 2) + '\u00B0']);
+    rows.push(['Common difference', fmtLen(s * cf)]);
+    rows.push(['Less for hip face, each jack', fmtLen(ded)]);
+    if (oh > 0) rows.push(['Add to each jack for overhang', fmtLen(oh * cf)]);
+    var trs = '';
+    for (var i = 1; i <= Math.min(n, 24); i++) {
+      var len = i * s * cf;
+      trs += '<tr><td>' + i + '</td><td>' + fmtLen(i * s) + '</td><td>' + fmtLen(len) + '</td><td>' + fmtLen(len - ded) + '</td></tr>';
+    }
+    out.innerHTML =
+      '<div class="tiles">' + tile('Hip or valley', fmtLen(run * hf), 'at ' + trim(p, 2) + '/12') + tile('Jacks per side', n, (2 * n) + ' per hip, both sides') + '</div>' +
+      rowsHTML(rows) +
+      (n ? '<div class="tbl"><table class="jk"><thead><tr><th>Jack</th><th>Run</th><th>To hip center</th><th>To hip face</th></tr></thead><tbody>' + trs + '</tbody></table></div>' : '<p class="hint">The run is shorter than one jack space.</p>') +
+      '<p class="hint">Jack 1 is one space from the corner. Each jack is longer than the last by the common difference. Lengths run along the slope from the plate line, before overhang. Valley jacks use the same lengths. The cheek cut angle is measured on the face of the jack, from its edge.' + (n > 24 ? ' Showing the first 24 jacks.' : '') + '</p>';
+  }
+  function calcConv() {
+    var rise = readDim('rcRise'), run = readDim('rcRun');
+    var rows = [];
+    if (run > 0) {
+      var pp = rise / run * 12;
+      rows.push(['Measured pitch', trim(pp, 2) + ' / 12']);
+      rows.push(['Measured angle', trim(Math.atan2(rise, run) * 180 / Math.PI, 2) + '°']);
+    } else rows.push(['Measured pitch', 'Enter a run']);
+    var a = parseFloat($('#rcAng').value);
+    if (isFinite(a)) rows.push(['Angle ' + trim(a, 2) + '° is a pitch of', trim(Math.tan(a * Math.PI / 180) * 12, 2) + ' / 12']);
+    $('#rcOut').innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
+  }
+  function buildRoofStatic() {
+    $('#chips').innerHTML = PITCHES.map(function (p) { return '<button type="button" data-p="' + p + '" aria-pressed="false">' + p + '</button>'; }).join('');
+    $('#rfTable').innerHTML = PITCHES.map(function (p) {
+      var ang = Math.atan(p / 12) * 180 / Math.PI;
+      return '<tr data-p="' + p + '" aria-selected="false"><td>' + p + '/12</td><td>' + trim(ang, 1) + '°</td><td>' + trim(Math.sqrt(p * p + 144), 2) + '</td><td>' + trim(Math.sqrt(p * p + 288), 2) + '</td></tr>';
+    }).join('');
+  }
+  function setPitch(p) { $('#rfP').value = p; calcAll(); save(); }
+
+  /* ---------- measurement keypad ---------- */
+  var SH = { id: null, e: null, stale: true, unit: 'ft', btn: null };
+  function shFresh() { return { ft: null, inch: 0, frac: 0, buf: '', len: true }; }
+  function shVal(e, unit) {
+    var base = (e.ft || 0) * 12 + e.inch + e.frac;
+    if (e.buf !== '') {
+      var n = parseFloat(e.buf) || 0;
+      var has = e.ft !== null || e.inch > 0 || e.frac > 0;
+      base += (has || unit === 'in') ? n : n * 12;
+    }
+    return base;
+  }
+  function shText(e, unit) {
+    var s = '';
+    if (e.ft !== null) s += e.ft + "' ";
+    var ip = '';
+    if (e.inch > 0) ip += trim(e.inch);
+    if (e.frac > 0) ip += (ip ? ' ' : '') + fracStr(Math.round(e.frac * 16), 16);
+    if (ip) s += ip + '" ';
+    if (e.buf) s += e.buf + ((e.ft !== null || ip || unit === 'in') ? '"' : "'");
+    return s.trim() || '0';
+  }
+  function shNextBtn() {
+    var sec = SH.btn && SH.btn.closest('section');
+    if (!sec) return null;
+    var list = $$('.dimbtn', sec).filter(function (b) { return !b.closest('[hidden]'); });
+    return list[list.indexOf(SH.btn) + 1] || null;
+  }
+  function shRender() {
+    $('#shVal').textContent = shText(SH.e, SH.unit);
+    $('#shNext').textContent = shNextBtn() ? 'Next' : 'Done';
+  }
+  function shApply() {
+    setDim(SH.id, shVal(SH.e, SH.unit));
+    if (SH.id === 'stR') stOff = 0;
+    calcAll(); save(); shRender();
+  }
+  function shOpen(btn) {
+    var id = btn.dataset.id;
+    SH.id = id; SH.btn = btn; SH.unit = btn.dataset.unit || 'ft'; SH.stale = true;
+    var ft = parseFloat($('#' + id + '-ft').value) || 0;
+    var inch = parseFloat($('#' + id + '-in').value) || 0;
+    var fr = parseFloat($('#' + id + '-fr').value) || 0;
+    SH.e = { ft: ft > 0 ? ft : null, inch: inch, frac: fr, buf: '', len: true };
+    $('#shLabel').textContent = btn.dataset.label;
+    try { btn.scrollIntoView({ block: 'start' }); } catch (err) {}
+    $('#sheet').hidden = false;
+    document.body.classList.add('sheet-open');
+    shRender();
+    try { $('#shPanel').focus({ preventScroll: true }); } catch (err) {}
+  }
+  function shClose() {
+    $('#sheet').hidden = true;
+    document.body.classList.remove('sheet-open');
+    if (SH.btn) { try { SH.btn.focus({ preventScroll: true }); } catch (err) {} }
+  }
+  function shKey(k) {
+    if (k === 'next') { var n = shNextBtn(); shClose(); if (n) shOpen(n); return; }
+    if (SH.stale) { SH.e = shFresh(); SH.stale = false; }
+    var e = SH.e;
+    if (/^[0-9.]$/.test(k)) {
+      if (k === '.' && e.buf.indexOf('.') >= 0) return;
+      if (e.buf.length >= 8) return;
+      e.buf += (k === '.' && e.buf === '') ? '0.' : k;
+    } else if (k === 'ft') {
+      if (e.buf !== '') { e.ft = parseFloat(e.buf) || 0; e.buf = ''; }
+    } else if (k === 'in') {
+      if (e.buf !== '') { e.inch += parseFloat(e.buf) || 0; e.buf = ''; }
+    } else if (k === 'bs') {
+      if (e.buf) e.buf = e.buf.slice(0, -1);
+      else if (e.frac > 0) e.frac = 0;
+      else if (e.inch > 0) e.inch = 0;
+      else if (e.ft !== null) e.ft = null;
+    } else if (k === 'c') {
+      SH.e = shFresh();
+    }
+    shApply();
+  }
+  function shFrac(f) {
+    var e = SH.e;
+    if (SH.stale) { e.frac = 0; e.buf = ''; SH.stale = false; }
+    if (e.buf !== '') { e.inch += parseFloat(e.buf) || 0; e.buf = ''; }
+    e.frac += f;
+    while (e.frac >= 1 - 1e-9) { e.inch += 1; e.frac -= 1; }
+    if (e.frac < 1e-9) e.frac = 0;
+    shApply();
+  }
+  function wireSheet() {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.dimbtn');
+      if (b) shOpen(b);
+    });
+    $('#shKeys').addEventListener('click', function (e) { var b = e.target.closest('button[data-s]'); if (b) shKey(b.dataset.s); });
+    $('#shFracs').addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (b) shFrac(parseFloat(b.dataset.f)); });
+    $('#shClose').addEventListener('click', shClose);
+    $('#shBack').addEventListener('click', shClose);
+    document.addEventListener('keydown', function (e) {
+      if ($('#sheet').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+      var k = e.key, m = null;
+      if (/^[0-9.]$/.test(k)) m = k;
+      else if (k === "'") m = 'ft';
+      else if (k === '"') m = 'in';
+      else if (k === 'Backspace') m = 'bs';
+      else if (k === 'Enter') m = 'next';
+      else if (k === 'Escape') { e.preventDefault(); shClose(); return; }
+      if (m) { e.preventDefault(); shKey(m); }
+    });
+  }
+
+  /* ---------- wiring ---------- */
+  function calcAll() { calcFrame(); calcMetal(); calcHip(); calcJacks(); calcWalls(); calcSoffit(); renderOrder(); calcStairs(); calcRoof(); calcConv(); renderTape(); }
+
+  var NAV = [
+    { id: 'calc', subs: [['tape', 'Feet and inches']] },
+    { id: 'framing', subs: [['frame', 'Walls'], ['roof', 'Roof'], ['stairs', 'Stairs']] },
+    { id: 'metal', subs: [['metal', 'Roof'], ['walls', 'Walls'], ['soffit', 'Soffit']] },
+    { id: 'order', subs: [['order', 'Order']] }
+  ];
+  var lastSub = { calc: 'tape', framing: 'frame', metal: 'metal', order: 'order' };
+  function showTab(t) {
+    if (TABS.indexOf(t) < 0) t = 'tape';
+    var both = $('#odJob').value === 'both';
+    if (t === 'walls' && !both) t = 'metal';
+    var g = NAV.filter(function (n) { return n.subs.some(function (s) { return s[0] === t; }); })[0];
+    var changed = t !== currentTab;
+    currentTab = t;
+    lastSub[g.id] = t;
+    TABS.forEach(function (n) { $('#tab-' + n).hidden = n !== t; });
+    $$('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.main === g.id)); });
+    var subs = g.subs.filter(function (s) { return s[0] !== 'walls' || both; });
+    var sb = $('#subtabs');
+    sb.hidden = subs.length < 2;
+    sb.innerHTML = subs.map(function (s) { return '<button type="button" role="tab" data-tab="' + s[0] + '" aria-selected="' + (s[0] === t) + '">' + s[1] + '</button>'; }).join('');
+    $('#jobbar').hidden = g.id !== 'metal' && g.id !== 'order';
+    if (changed) window.scrollTo(0, 0);
+  }
+
+  function init() {
+    hydrateDims();
+    buildRoofStatic();
+    restore();
+    refreshAllDims();
+    wireSheet();
+    DEN = parseInt($('#prec').value, 10) || 16;
+
+    $('#keys').addEventListener('click', function (e) { var b = e.target.closest('button[data-k]'); if (b) key(b.dataset.k); });
+    $('#fracs').addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (b) addFrac(parseFloat(b.dataset.f)); });
+    $('#copy').addEventListener('click', function () {
+      var btn = this, txt = fmtVal(curVal()) || '0';
+      var done = function (m) { btn.textContent = m; setTimeout(function () { btn.textContent = 'Copy'; }, 1100); };
+      try { navigator.clipboard.writeText(txt).then(function () { done('Copied'); }, function () { done(txt); }); } catch (err) { done(txt); }
+    });
+    function go(id) { showTab(id); try { if (location.hash !== '#' + id) location.hash = id; } catch (err) {} }
+    $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-main]'); if (b) go(lastSub[b.dataset.main]); });
+    $('#subtabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (b) go(b.dataset.tab); });
+    window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
+
+    $('#chips').addEventListener('click', function (e) { var b = e.target.closest('button[data-p]'); if (b) setPitch(b.dataset.p); });
+    $('#rfTable').addEventListener('click', function (e) { var r = e.target.closest('tr[data-p]'); if (r) setPitch(r.dataset.p); });
+    $('#sfUse').addEventListener('click', function () {
+      setDim('sfL', readDim('rfBl'));
+      setDim('sfW', readDim('rfRun') * 2);
+      setDim('sfEo', readDim('rfOh'));
+      $('#sfP').value = $('#rfP').value;
+      calcAll(); save();
+    });
+    $('#odMatch').addEventListener('click', function () {
+      var v = $('#odPc').value;
+      ['odJc', 'odCc', 'odRgc', 'odEc', 'odRkc', 'odRdc', 'odHc', 'odVc', 'odSt'].forEach(function (id) { $('#' + id).value = v; });
+      calcAll(); save();
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('#odCopy')) return;
+      var ta = $('#odText'), btn = $('#odCopy'), txt = ORDER_TEXT;
+      var done = function (m) { btn.textContent = m; setTimeout(function () { var b = $('#odCopy'); if (b) b.textContent = 'Copy order'; }, 1600); };
+      var fallback = function () { ta.value = txt; ta.hidden = false; ta.focus(); ta.select(); done('Select the text below'); };
+      try { navigator.clipboard.writeText(txt).then(function () { done('Copied'); }, fallback); } catch (err) { fallback(); }
+    });
+    $('#wlUse').addEventListener('click', function () {
+      setDim('wlL', readDim('rfBl'));
+      setDim('wlW', readDim('rfRun') * 2);
+      $('#wlP').value = $('#rfP').value;
+      calcAll(); save();
+    });
+    $('#mrUse').addEventListener('click', function () {
+      var p = parseFloat($('#rfP').value) || 0, f = Math.sqrt(p * p + 144) / 12;
+      setDim('mrSl', (readDim('rfRun') + readDim('rfOh')) * f);
+      setDim('mrLen', readDim('rfBl'));
+      setDim('mrHr', readDim('rfRun') + readDim('rfOh'));
+      setDim('mrVr', readDim('rfRun') + readDim('rfOh'));
+      $('#mrP').value = p;
+      calcAll(); save();
+    });
+    $('#stMinus').addEventListener('click', function () { stOff -= 1; calcStairs(); });
+    $('#stPlus').addEventListener('click', function () { stOff += 1; calcStairs(); });
+    $('#stN').addEventListener('click', function () { stOff = 0; calcStairs(); });
+
+    function onChange(e) {
+      if (e.target.id === 'odJob') showTab(currentTab);
+      if (e.target.id === 'prec') DEN = parseInt(e.target.value, 10) || 16;
+      if (/^st/.test(e.target.id) && /^stR/.test(e.target.id)) stOff = 0;
+      calcAll(); save();
+    }
+    document.addEventListener('input', onChange);
+    document.addEventListener('change', function (e) {
+      if (e.target.id === 'mrPur') { var v = parseFloat(e.target.value); e.target.value = isFinite(v) ? Math.min(50, Math.max(1, v)) : 24; }
+    });
+    document.addEventListener('change', onChange);
+    document.addEventListener('focusin', function (e) {
+      if (e.target.matches && e.target.matches('input[type=number]')) setTimeout(function () { try { e.target.select(); } catch (err) {} }, 0);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (currentTab !== 'tape' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.closest && e.target.closest('input,select,textarea')) return;
+      var k = e.key, m = null;
+      if (/^[0-9.]$/.test(k)) m = k;
+      else if (k === "'") m = 'ft';
+      else if (k === '"') m = 'in';
+      else if (k === '+') m = 'add';
+      else if (k === '-') m = 'sub';
+      else if (k === '*' || k === 'x') m = 'mul';
+      else if (k === '/') m = 'div';
+      else if (k === 'Enter' || k === '=') m = 'eq';
+      else if (k === 'Backspace') m = 'bs';
+      else if (k === 'Escape' || k === 'c') m = 'c';
+      if (m) { e.preventDefault(); key(m); }
+    });
+
+    showTab(location.hash.slice(1));
+    calcAll();
+  }
+  init();
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
