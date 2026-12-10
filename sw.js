@@ -1,7 +1,7 @@
 /* Jobsite Calc service worker: works offline after the first visit.
    Bump VERSION when you replace index.html so phones pick up the new copy. */
 var VERSION = 'jobsite-calc-v1';
-var CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+var CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
